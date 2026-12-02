@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "ExtensionCompanionCalendar (Package)": {
+      "commandName": "MsixPackage",
+      "doNotLaunchApp": true
+    },
+    "ExtensionCompanionCalendar (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

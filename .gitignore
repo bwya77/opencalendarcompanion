@@ -3,6 +3,11 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# MSIX packaging output (ExtensionCompanionCalendar)
+AppPackages/
+*.msix
+*.msixbundle
+
 # dotenv files
 .env
 
@@ -199,6 +204,10 @@ publish/
 # checkin your Azure Web App publish settings, but sensitive information contained
 # in these scripts will be unencrypted
 PublishScripts/
+
+# Single-project MSIX packaging (ExtensionCompanionCalendar) needs its publish profiles
+# checked in - they only contain RID/platform settings, no secrets.
+!src/ExtensionCompanionCalendar/Properties/PublishProfiles/*.pubxml
 
 # NuGet Packages
 *.nupkg

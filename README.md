@@ -6,6 +6,8 @@ They are unofficial, open-source, read-only stand-ins for the Microsoft 365 "Cal
 
 **This is an independent project. It is not a Microsoft product and is not affiliated with, endorsed by, or supported by Microsoft.**
 
+> This repository is a personal fork/continuation (by [@bwya77](https://github.com/bwya77)) of the original project by Scott Hanselman. It is not intended to be merged back upstream. In addition to the original Calendar and People companion apps, it adds a Windows Command Palette extension (`src/ExtensionCompanionCalendar`) — see [Command Palette extension](#command-palette-extension) below.
+
 ## Screenshots
 
 Calendar, the People org chart, and a person's contact card. All screenshots use fictional demo data.
@@ -29,6 +31,7 @@ Each app checks GitHub for a new version a few seconds after it starts, and asks
 ## Features
 
 - **Pin it to the taskbar.** Clicking its taskbar button opens the calendar right above that button; click again (or click away) to tuck it away. The tray icon and **Ctrl+Alt+C** work too.
+- **Hide from taskbar.** A tray menu checkbox hides its own taskbar button entirely, keeping it reachable only via the tray icon, the hotkey, and the Command Palette Dock (see below).
 - **Day view**: a color-coded timeline that uses your Outlook category colors. It shows a now line, overlapping meetings side by side, and tentative meetings hatched.
 - **Agenda view**: an upcoming list grouped by day.
 - **Week strip** with dots on busy days, a month picker, and Today, plus keyboard navigation (arrow keys, `t` for today, `Esc`).
@@ -36,7 +39,7 @@ Each app checks GitHub for a new version a few seconds after it starts, and asks
 - **Search** across subject, location, organizer, and body preview.
 - **Right-click an event** to join it, copy the meeting link, open it in Outlook on the web, or email the organizer.
 - Follows the Windows light or dark theme. Options to start with Windows (quietly, in the background) and to switch accounts.
-- Closing its taskbar window, or **Exit** from the tray menu, quits the app.
+- Closing its taskbar window just hides it, the same as clicking away, so it keeps running in the background and stays reachable. **Exit** from the tray menu is the only thing that quits it.
 
 Read-only by design. Creating or editing events opens Outlook on the web.
 
@@ -112,7 +115,18 @@ Environment variables for debugging:
 | Variable | Effect |
 |---|---|
 | `OCC_DEVTOOLS=1` | Enables WebView2 DevTools (F12) in the popup |
-| `OCC_PIN=1` | Keeps the popup open when it loses focus, and skips the automatic update check |
+| `OCC_PIN=1` | Keeps the popup open when it loses focus |
+| `OCC_SKIP_UPDATE_CHECK=1` | Skips the automatic update check on startup (separate from `OCC_PIN` so setting one doesn't silently change the other) |
+
+## Command Palette extension
+
+`src/ExtensionCompanionCalendar` is a [Windows Command Palette](https://learn.microsoft.com/windows/powertoys/command-palette/overview) extension that complements the taskbar companion app:
+
+- **"Open calendar" command and today's agenda.** Searching for "M365 Companion Calendar" in Command Palette shows a chronological list of today's meetings (time range, location, a grey "Ended" tag for meetings already over, a red "Now" tag plus time remaining for the current one, and a relative "in Xm" for ones starting soon). Clicking a meeting joins it directly when it has a join link (falls back to opening it in Outlook on the web); right-click gives explicit **Join** / **Open in Outlook** actions.
+- **Command Palette Dock.** Pinning the command to the Dock shows a live, glance-able status ("Now", "in 5m", a time, or "No upcoming meetings") that refreshes every minute, and opens/collapses the taskbar companion popup when clicked — positioned right where you clicked, not a default corner.
+- It talks to the already-running taskbar app via a small shared file (`%LOCALAPPDATA%\OpenCalendarCompanion\next-meeting.json`) and a named cross-process signal, rather than duplicating the WebView2/sign-in stack itself.
+
+Build and deploy it like any Command Palette extension project: open `src\ExtensionCompanionCalendar\ExtensionCompanionCalendar.csproj` (or the solution) in Visual Studio with the Command Palette / Windows App SDK workloads installed, select the `(Package)` launch profile, and use **Build > Deploy**. From the command line, `dotnet publish` with `-p:GenerateAppxPackageOnBuild=true -p:UapAppxPackageBuildMode=SideloadOnly -p:AppxPackageSigningEnabled=false` produces a sideloadable `.msix` (requires Developer Mode enabled via *Settings > Privacy & security > For developers*).
 
 ## License
 
